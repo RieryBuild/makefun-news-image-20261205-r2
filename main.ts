@@ -32,7 +32,11 @@ if (buf.length > MAX_BYTES) {
 // PNG signature: 89 50 4E 47 0D 0A 1A 0A
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 if (!buf.subarray(0, 8).equals(PNG_SIG)) fail("entry.png is not a PNG file");
-// IHDR: width at bytes 16..20, height at 20..24 (big-endian uint32).
+// IHDR: the first chunk must be IHDR (chunk type at bytes 12..16);
+// only then are bytes 16..20 width and 20..24 height (big-endian uint32).
+if (buf.subarray(12, 16).toString("ascii") !== "IHDR") {
+  fail("entry.png first chunk is not IHDR");
+}
 const width = buf.readUInt32BE(16);
 const height = buf.readUInt32BE(20);
 if (width === 0 || height === 0) fail("entry.png has zero width or height");
